@@ -1,4 +1,4 @@
-# Nmap 7.99 scan initiated Tue Dec  1 13:13:09 2026 as: /usr/lib/nmap/nmap --privileged -sV -sC -p 42000 -oN "/mnt/c/Users/HP/OneDrive/Documents/Desktop/SADHNA PROJECTS/Web Application VAPT/scanning/nmap-results/juice-shop-targeted.nmap" localhost
+# Nmap 7.99 scan initiated Tue Dec  1 13:13:09 2026 as: /usr/lib/nmap/nmap --privileged -sV -sC -p 42000 -oN "02-Reconnaissance/juice-shop-targeted.nmap" localhost
 Nmap scan report for localhost (127.0.0.1)
 Host is up (0.00044s latency).
 Other addresses for localhost (not scanned): ::1

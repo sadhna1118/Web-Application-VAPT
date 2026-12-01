@@ -1,6 +1,7 @@
 # Python
 __pycache__/
 *.py[cod]
+_site/
 
 # Local lab & tool artifacts (keep sensitive/huge files out of Git)
 *.burp

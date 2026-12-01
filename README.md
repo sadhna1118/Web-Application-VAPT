@@ -27,7 +27,7 @@ An end-to-end, 8-phase **Vulnerability Assessment and Penetration Testing (VAPT)
 
 | ID | Finding / Assessment Check | OWASP Top 10 (2021) | Severity | CVSS v3.1 | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `VAPT-01` | Horizontal IDOR in Basket API (`GET /rest/basket/{id}`) | A01:2021 – Broken Access Control | **High** | `7.5` | **Confirmed (Burp Repeater)** |
+| `VAPT-01` | Horizontal IDOR in Basket API (`GET /rest/basket/{id}`) | A01:2021 – Broken Access Control | **High** | `7.1` | **Confirmed (Burp Repeater)** |
 | `VAPT-02` | Vulnerable JS Library (`@angular/core 20.3.21`) | A06:2021 – Vulnerable Components | **High** | `7.5` | **Confirmed (ZAP Baseline)** |
 | `VAPT-03` | Broken Access Control (`/rest/admin/application-configuration`) | A01:2021 – Broken Access Control | **Medium** | `5.3` | **Confirmed (Burp Repeater)** |
 | `VAPT-04` | Content Security Policy (CSP) Not Set / Incomplete | A05:2021 – Security Misconfiguration | **Medium** | `5.3` | **Confirmed (ZAP + Nmap + Burp)** |

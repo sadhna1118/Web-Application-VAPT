@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en" data-theme="cyber-noir">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="__CSRF_TOKEN__">
+  <title>VAPT // TACTICAL COMMAND DECK</title>
+  <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+  <canvas id="bg-grid-canvas" aria-hidden="true"></canvas>
+  <div id="scanline-overlay" class="scanline-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Tactical Telemetry Header -->
+    <header class="hud-header">
+      <div class="brand-cluster">
+        <div class="brand-emblem" aria-hidden="true">
+          <span class="pulse-dot"></span>
+          <span>VAPT//8P</span>
+        </div>
+        <div>
+          <h1 class="hud-title">WEB APPLICATION VAPT <span class="accent-tag">TACTICAL OPS DECK</span></h1>
+          <p id="hud-subtitle" class="hud-subtitle">Loading target telemetry...</p>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <div class="telemetry-badges" id="telemetry-badges">
+          <span class="badge badge-safe">CSP: STRICT</span>
+          <span id="badge-csrf" class="badge badge-safe">CSRF: ACTIVE</span>
+          <span id="badge-host" class="badge badge-info">127.0.0.1:8765</span>
+        </div>
+        <button id="btn-cmd-palette" class="hud-btn" type="button" title="Command Palette (Ctrl+K)">
+          <span>CMD PALETTE</span>
+          <kbd>Ctrl+K</kbd>
+        </button>
+        <button id="btn-theme-toggle" class="hud-btn hud-btn-ghost" type="button">THEME: CYBER</button>
+        <button id="btn-scanline-toggle" class="hud-btn hud-btn-ghost" type="button">CRT: ON</button>
+      </div>
+    </header>
+
+    <!-- Primary Workstation Navigation -->
+    <nav class="nav-deck" aria-label="Tactical Workstations">
+      <button class="nav-tab is-active" data-tab="overview" type="button">01 // THREAT RADAR &amp; TOPOLOGY</button>
+      <button class="nav-tab" data-tab="findings" type="button">02 // DOSSIER &amp; CVSS LAB</button>
+      <button class="nav-tab" data-tab="repeater" type="button">03 // BURP REPEATER &amp; EVIDENCE</button>
+      <button class="nav-tab" data-tab="pipeline" type="button">04 // 8-PHASE PIPELINE &amp; CODE</button>
+      <button class="nav-tab" data-tab="reports" type="button">05 // ZAP &amp; PDF VAULT</button>
+      <button class="nav-tab" data-tab="terminal" type="button">06 // LIVE OPS TERMINAL</button>
+    </nav>
+
+    <!-- Main Dynamic Panels -->
+    <main class="workspace">
+      <!-- TAB 1: THREAT RADAR & ATTACK SURFACE TOPOLOGY -->
+      <section id="tab-overview" class="tab-panel is-active">
+        <div class="kpi-strip" id="kpi-strip"></div>
+
+        <div class="grid-2-wide">
+          <article class="hud-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">ATTACK SURFACE TOPOLOGY</h2>
+                <p class="card-sub">Interactive real-time map of assessed Juice Shop endpoints. Click any node to open its dossier.</p>
+              </div>
+              <span id="topology-selected-badge" class="badge badge-info">NODE: TARGET ROOT</span>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="topology-canvas" width="720" height="390"></canvas>
+            </div>
+            <div id="topology-inspector" class="node-inspector">
+              Hover or click any endpoint node on the topology map to inspect its protocol, OWASP category, and CVSS score.
+            </div>
+          </article>
+
+          <article class="hud-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">OWASP RISK RADAR &amp; POSTURE</h2>
+                <p class="card-sub">Toggle Phase 6 remediations below to simulate security posture recovery.</p>
+              </div>
+              <div class="posture-pill">
+                <span class="posture-label">POSTURE</span>
+                <strong id="posture-score-text">--%</strong>
+              </div>
+            </div>
+            <div class="radar-wrap">
+              <canvas id="radar-canvas" width="340" height="260"></canvas>
+            </div>
+            <div class="sim-controls" id="remediation-toggles"></div>
+          </article>
+        </div>
+
+        <article class="hud-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">BEFORE vs. AFTER REMEDIATION MATRIX</h2>
+              <p class="card-sub">Live comparison synchronized with <code>08-Final-Report/findings-data.json</code> &amp; interactive remediation toggles.</p>
+            </div>
+            <button id="btn-reset-sim" class="hud-btn hud-btn-ghost" type="button">RESET BASELINE</button>
+          </div>
+          <div class="table-scroll">
+            <table class="cyber-table">
+              <thead>
+                <tr>
+                  <th>Security Control / Area</th>
+                  <th>Before Remediation (Observed)</th>
+                  <th>After Remediation / Target State</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 2: FORENSIC DOSSIER & INTERACTIVE CVSS LAB -->
+      <section id="tab-findings" class="tab-panel">
+        <div class="toolbar">
+          <div class="filter-pills" id="severity-filters">
+            <button class="pill is-active" data-sev="ALL" type="button">ALL</button>
+            <button class="pill" data-sev="High" type="button">HIGH</button>
+            <button class="pill" data-sev="Medium" type="button">MEDIUM</button>
+            <button class="pill" data-sev="Low" type="button">LOW</button>
+            <button class="pill" data-sev="Informational" type="button">INFO</button>
+          </div>
+          <input id="finding-search" class="cyber-input" type="search" placeholder="Search findings (ID, endpoint, OWASP, CWE)..." aria-label="Search findings">
+        </div>
+
+        <div class="split-2">
+          <aside class="hud-card list-pane">
+            <h2 class="card-title">CONFIRMED FINDINGS &amp; CHECKS</h2>
+            <div id="finding-list" class="finding-list"></div>
+          </aside>
+
+          <div class="detail-stack">
+            <article class="hud-card" id="finding-detail-card">
+              <div id="finding-detail-body"></div>
+            </article>
+
+            <article class="hud-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">LIVE CVSS v3.1 VECTOR SIMULATOR</h2>
+                  <p class="card-sub">Click any metric pill to compute official FIRST CVSS v3.1 score &amp; SLA in real time.</p>
+                </div>
+                <div class="cvss-readout">
+                  <span id="cvss-sim-score" class="cvss-num">0.0</span>
+                  <span id="cvss-sim-sev" class="badge badge-info">NONE</span>
+                </div>
+              </div>
+              <div id="cvss-vector-display" class="vector-box">CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N</div>
+              <div id="cvss-sla-display" class="sla-note"></div>
+              <div id="cvss-metric-grid" class="cvss-grid"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BURP REPEATER SIMULATOR & EVIDENCE LIGHTBOX -->
+      <section id="tab-repeater" class="tab-panel">
+        <article class="hud-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">BURP REPEATER REQUEST / RESPONSE WORKBENCH</h2>
+              <p class="card-sub">Replay documented <code>BURP-01</code> to <code>BURP-04</code> tests and compare vulnerable vs. Phase 6 hardened responses.</p>
+            </div>
+            <div class="repeater-actions">
+              <div id="repeater-case-tabs" class="filter-pills"></div>
+              <button id="btn-toggle-fix-mode" class="hud-btn" type="button">STATE: BEFORE FIX (VULNERABLE)</button>
+            </div>
+          </div>
+
+          <div class="repeater-split">
+            <div class="http-pane">
+              <div class="pane-label">HTTP REQUEST (INTERCEPTED)</div>
+              <pre id="repeater-request" class="http-pre"></pre>
+            </div>
+            <div class="http-pane">
+              <div class="pane-label" id="repeater-resp-label">HTTP RESPONSE (BASELINE OBSERVED)</div>
+              <pre id="repeater-response" class="http-pre"></pre>
+            </div>
+          </div>
+          <div id="repeater-verdict" class="verdict-bar"></div>
+        </article>
+
+        <article class="hud-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">SANITIZED BURP SUITE POC EVIDENCE</h2>
+              <p class="card-sub">Click any capture to inspect full resolution in forensic lightbox.</p>
+            </div>
+          </div>
+          <div id="evidence-gallery" class="evidence-grid"></div>
+        </article>
+      </section>
+
+      <!-- TAB 4: 8-PHASE PIPELINE & CODE EXPLORER -->
+      <section id="tab-pipeline" class="tab-panel">
+        <article class="hud-card">
+          <h2 class="card-title">8-PHASE VAPT LIFECYCLE PIPELINE</h2>
+          <div id="phase-stepper" class="phase-stepper"></div>
+        </article>
+
+        <div class="split-2">
+          <aside class="hud-card list-pane">
+            <h2 class="card-title">REPOSITORY ARTIFACTS</h2>
+            <div id="file-tree-list" class="file-list"></div>
+          </aside>
+
+          <article class="hud-card">
+            <div class="card-head">
+              <div>
+                <h2 id="viewer-filename" class="card-title">Select a file</h2>
+                <p id="viewer-meta" class="card-sub">--</p>
+              </div>
+              <button id="btn-copy-code" class="hud-btn hud-btn-ghost" type="button">COPY CONTENT</button>
+            </div>
+            <pre id="code-viewer-pre" class="code-viewer"></pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 5: ZAP REPORT & PDF REPORT VAULT -->
+      <section id="tab-reports" class="tab-panel">
+        <article class="hud-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">EMBEDDED REPORT VAULT (ZAP HTML + COMPILED PDF)</h2>
+              <p class="card-sub">Inspect the raw OWASP ZAP 2.17.1 baseline scan alongside the Python-generated PDF report.</p>
+            </div>
+            <div class="vault-actions">
+              <button class="pill is-active" data-vault="split" type="button">SPLIT VIEW</button>
+              <button class="pill" data-vault="zap" type="button">ZAP HTML ONLY</button>
+              <button class="pill" data-vault="pdf" type="button">PDF ONLY</button>
+              <button id="btn-vault-rebuild" class="hud-btn" type="button">REBUILD PDF</button>
+            </div>
+          </div>
+          <div id="vault-frames" class="vault-grid is-split">
+            <div class="frame-box" id="box-zap">
+              <div class="frame-bar">
+                <span>03-ZAP-Scanning/Before-Remediation-Report.html</span>
+                <a href="03-ZAP-Scanning/Before-Remediation-Report.html" target="_blank" rel="noopener">OPEN TAB</a>
+              </div>
+              <iframe id="iframe-zap" title="OWASP ZAP Baseline Report" src="03-ZAP-Scanning/Before-Remediation-Report.html"></iframe>
+            </div>
+            <div class="frame-box" id="box-pdf">
+              <div class="frame-bar">
+                <span id="pdf-frame-label">08-Final-Report/VAPT-Final-Report.pdf</span>
+                <a href="08-Final-Report/VAPT-Final-Report.pdf" target="_blank" rel="noopener">OPEN TAB</a>
+              </div>
+              <iframe id="iframe-pdf" title="Compiled VAPT Final PDF Report" src="08-Final-Report/VAPT-Final-Report.pdf"></iframe>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 6: LIVE OPS TERMINAL & QA ORCHESTRATOR -->
+      <section id="tab-terminal" class="tab-panel">
+        <div class="grid-terminal">
+          <article class="hud-card">
+            <h2 class="card-title">BACKEND ACTION ORCHESTRATOR</h2>
+            <p class="card-sub">Protected by strict <code>127.0.0.1</code> Host check, Origin check, and per-boot CSRF token.</p>
+            <div class="ops-buttons">
+              <button class="ops-btn" data-action="validate" type="button">
+                <strong>01 // VALIDATE JSON SCHEMA</strong>
+                <span>python 08-Final-Report/generate_pdf.py --validate-only</span>
+              </button>
+              <button class="ops-btn" data-action="test" type="button">
+                <strong>02 // RUN FULL QA &amp; SECURITY SUITE</strong>
+                <span>python -m unittest discover -s tests -v</span>
+              </button>
+              <button class="ops-btn" data-action="generate" type="button">
+                <strong>03 // COMPILE VAPT-Final-Report.pdf</strong>
+                <span>python 08-Final-Report/generate_pdf.py</span>
+              </button>
+            </div>
+            <div id="security-posture-card" class="posture-box"></div>
+          </article>
+
+          <article class="hud-card terminal-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">INTERACTIVE SEC-OPS CONSOLE</h2>
+                <p class="card-sub">Type <code>help</code>, <code>status</code>, <code>findings</code>, <code>validate</code>, <code>test</code>, <code>build-pdf</code>, or <code>clear</code>.</p>
+              </div>
+              <button id="btn-term-clear" class="hud-btn hud-btn-ghost" type="button">CLEAR</button>
+            </div>
+            <div id="terminal-output" class="terminal-output" role="log" aria-live="polite"></div>
+            <form id="terminal-form" class="terminal-input-row">
+              <span class="prompt-label">vapt@ops-deck:~$</span>
+              <input id="terminal-input" class="terminal-input" type="text" autocomplete="off" spellcheck="false" placeholder="Enter command (e.g. help, test, validate, build-pdf)...">
+              <button class="hud-btn" type="submit">EXEC</button>
+            </form>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Evidence Lightbox Modal -->
+  <div id="evidence-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog modal-wide">
+      <div class="modal-head">
+        <strong id="modal-img-title">Evidence Preview</strong>
+        <button id="btn-close-img-modal" class="hud-btn hud-btn-ghost" type="button">ESC // CLOSE</button>
+      </div>
+      <img id="modal-img-preview" class="modal-img" alt="Burp Suite Evidence Capture">
+    </div>
+  </div>
+
+  <!-- Ctrl+K Command Palette Modal -->
+  <div id="cmd-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog modal-cmd">
+      <div class="modal-head">
+        <strong>TACTICAL COMMAND PALETTE</strong>
+        <button id="btn-close-cmd-modal" class="hud-btn hud-btn-ghost" type="button">ESC</button>
+      </div>
+      <input id="cmd-input" class="cyber-input cmd-search" type="search" placeholder="Jump to finding, file, workstation, or run action..." aria-label="Command palette search">
+      <div id="cmd-results" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <script src="static/app.js" defer></script>
+</body>
+</html>

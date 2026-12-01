@@ -23,10 +23,10 @@ This folder preserves the **baseline ("Before Remediation") automated scan** gen
 
 | Alert Name | ZAP Risk | Confidence | Count | Affected URL / Detail | Triage / Linked Finding |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Vulnerable JS Library** | **High** | Medium | 1 | `GET http://localhost:42000/vendor.js` (`@angular/core` `20.3.21`, CWE-1395) | Confirmed (`VAPT-01`) |
-| **Content Security Policy (CSP) Header Not Set** | **Medium** | High | 5 | `GET http://localhost:42000` (CWE-693) | Confirmed (`VAPT-02`) |
-| **CSP: Failure to Define Directive with No Fallback** | **Medium** | High | 2 | `GET http://localhost:42000/assets` (`frame-ancestors`, `form-action`, `base-uri`) | Confirmed (`VAPT-02`) |
-| **Cross-Domain Misconfiguration** | **Medium** | Medium | 5 | `GET http://localhost:42000/runtime.js` (CORS `*`, CWE-264) | Confirmed (`VAPT-03`) |
-| **Cross-Domain JavaScript Source File Inclusion** | **Low** | Medium | 5 | `GET http://localhost:42000` (CWE-829) | Confirmed (`VAPT-04`) |
-| **Timestamp Disclosure - Unix** | **Low** | Low | 5 | `GET http://localhost:42000` (CWE-497) | Informational / Low (`VAPT-05`) |
+| **Vulnerable JS Library** | **High** | Medium | 1 | `GET http://localhost:42000/vendor.js` (`@angular/core` `20.3.21`, CWE-1395) | Confirmed (`VAPT-02`) |
+| **Content Security Policy (CSP) Header Not Set** | **Medium** | High | 5 | `GET http://localhost:42000` (CWE-693) | Confirmed (`VAPT-04`) |
+| **CSP: Failure to Define Directive with No Fallback** | **Medium** | High | 2 | `GET http://localhost:42000/assets` (`frame-ancestors`, `form-action`, `base-uri`) | Confirmed (`VAPT-04`) |
+| **Cross-Domain Misconfiguration** | **Medium** | Medium | 5 | `GET http://localhost:42000/runtime.js` (CORS `*`, CWE-264) | Confirmed (`VAPT-05`) |
+| **Cross-Domain JavaScript Source File Inclusion** | **Low** | Medium | 5 | `GET http://localhost:42000` (CWE-829) | Confirmed (`VAPT-06`) |
+| **Timestamp Disclosure - Unix** | **Low** | Low | 5 | `GET http://localhost:42000` (CWE-497) | Confirmed / Low (`VAPT-06`) |
 | **Modern Web Application** | **Informational** | Medium | 5 | `http://localhost:42000` | Informational |

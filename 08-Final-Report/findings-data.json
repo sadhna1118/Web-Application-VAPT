@@ -48,7 +48,7 @@
       "title": "Horizontal IDOR in Shopping Basket API (GET /rest/basket/{id})",
       "owasp_category": "A01:2021 – Broken Access Control",
       "severity": "High (Confirmed – Burp Repeater)",
-      "cvss_score": "7.5",
+      "cvss_score": "7.1",
       "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
       "affected_component": "GET /rest/basket/{id}",
       "description": "The basket retrieval endpoint does not enforce server-side object ownership. An authenticated user (UserId: 23, assigned basket id: 6) changed the path parameter to /rest/basket/1 and retrieved another user's private basket.",

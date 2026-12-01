@@ -15,6 +15,6 @@ After applying security fixes in **Phase 6** (`06-Remediation/security-fixes.md`
 | **CORS Policy (`Access-Control-Allow-Origin`)** | `*` (Wildcard observed in Nmap) | *Pending fix & re-scan* | Open |
 | **Content-Security-Policy (CSP)** | Missing | *Pending fix & re-scan* | Open |
 | **Legacy `Feature-Policy` / `X-Recruiting`** | Present | *Pending fix & re-scan* | Open |
-| **SQL Injection (SQLi)** | *Pending Manual Check* | *Pending fix & re-scan* | Pending |
-| **Cross-Site Scripting (XSS)** | *Pending Manual Check* | *Pending fix & re-scan* | Pending |
-| **IDOR & Broken Access Control** | *Pending Manual Check* | *Pending fix & re-scan* | Pending |
+| **SQL Injection (SQLi)** | Tested on `/rest/products/search?q='` (No SQL error disclosed; `VAPT-07`) | *Pending fix & re-scan* | Open (Follow-up) |
+| **Cross-Site Scripting (XSS)** | Pending DevTools DOM check (mitigated by CSP `VAPT-04` / Angular upgrade `VAPT-02`) | *Pending fix & re-scan* | Pending |
+| **IDOR & Broken Access Control** | Confirmed High/Medium via Burp Repeater (`VAPT-01`, `VAPT-03`) | *Pending fix & re-scan* | Open |
