@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local lab & tool artifacts (keep sensitive/huge files out of Git)
+*.burp
+*.zap
+*.session
+juice-shop/
+node_modules/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/

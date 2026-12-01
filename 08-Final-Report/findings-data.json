@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "title": "Web Application VAPT – Security Assessment Report",
+    "target_application": "OWASP Juice Shop (Authorized Local Lab)",
+    "target_url": "http://localhost:42000 (http://[::1]:42000)",
+    "scanner_version": "OWASP ZAP 2.17.1, Burp Suite Community v2026.11.3 & Nmap 7.99",
+    "methodology": "OWASP WSTG v4.2, OWASP Top 10 (2021), CVSS v3.1",
+    "assessor": "Sadhna",
+    "report_date": "2026-12-01",
+    "status": "Baseline Scan & Burp Manual Validation Completed; Remediation & Re-Scan Tracked"
+  },
+  "executive_summary": "This 8-phase Vulnerability Assessment and Penetration Testing (VAPT) engagement evaluates an authorized local instance of OWASP Juice Shop (http://localhost:42000). Network discovery (Nmap 7.99), automated baseline scanning (OWASP ZAP 2.17.1 – Before-Remediation-Report.html), and manual verification in Burp Suite Community v2026.11.3 confirmed multiple security issues: Horizontal IDOR in the shopping basket API (GET /rest/basket/{id}), Broken Access Control exposing unauthenticated admin configuration (GET /rest/admin/application-configuration), a High-risk Vulnerable JS Library (@angular/core 20.3.21 in vendor.js), missing/incomplete Content-Security-Policy (CSP), and wildcard CORS (Access-Control-Allow-Origin: *). Additionally, a manual SQLi boundary test on GET /rest/products/search?q=' returned 200 OK with empty results and no unhandled SQL error.",
+  "before_after_comparison": [
+    {
+      "control": "Horizontal IDOR (GET /rest/basket/{id})",
+      "before": "Confirmed High: UserId 23 read UserId 1 basket (200 OK, 1,310 bytes)",
+      "after": "Pending Phase 6 ownership check & Phase 7 verification",
+      "status": "Confirmed Open"
+    },
+    {
+      "control": "Vulnerable JS Library (@angular/core 20.3.21)",
+      "before": "Confirmed High in ZAP 2.17.1 (vendor.js)",
+      "after": "Pending Phase 6 upgrade & Phase 7 ZAP re-scan",
+      "status": "Confirmed Open"
+    },
+    {
+      "control": "Broken Access Control (/rest/admin/application-configuration)",
+      "before": "Confirmed Medium: Unauthenticated 200 OK (21,737 bytes JSON)",
+      "after": "Pending Phase 6 RBAC middleware & Phase 7 verification",
+      "status": "Confirmed Open"
+    },
+    {
+      "control": "CSP & CORS Security Headers",
+      "before": "Confirmed Medium: Missing CSP + Wildcard CORS (*)",
+      "after": "Pending Phase 6 header hardening & Phase 7 ZAP re-scan",
+      "status": "Confirmed Open"
+    },
+    {
+      "control": "SQLi Boundary Check (/rest/products/search?q=')",
+      "before": "Tested: Returned 200 OK empty array (no SQL error disclosed)",
+      "after": "N/A (No SQL error observed in search test)",
+      "status": "Verified Safe"
+    }
+  ],
+  "findings": [
+    {
+      "id": "VAPT-01",
+      "title": "Horizontal IDOR in Shopping Basket API (GET /rest/basket/{id})",
+      "owasp_category": "A01:2021 – Broken Access Control",
+      "severity": "High (Confirmed – Burp Repeater)",
+      "cvss_score": "7.5",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
+      "affected_component": "GET /rest/basket/{id}",
+      "description": "The basket retrieval endpoint does not enforce server-side object ownership. An authenticated user (UserId: 23, assigned basket id: 6) changed the path parameter to /rest/basket/1 and retrieved another user's private basket.",
+      "impact": "Allows any authenticated customer to enumerate and read private shopping baskets belonging to other users.",
+      "evidence": "Confirmed in Burp Repeater (04-Manual-Testing/evidence/idor-basket-poc.jpg): HTTP/1.1 200 OK (1,310 bytes) returning UserId: 1 and Apple Juice (1000ml).",
+      "recommendation": "Verify resource ownership on the server by matching both basket id and the authenticated user's id from the verified JWT before returning data."
+    },
+    {
+      "id": "VAPT-02",
+      "title": "Vulnerable JS Library (@angular/core 20.3.21)",
+      "owasp_category": "A06:2021 – Vulnerable & Outdated Components",
+      "severity": "High (Confirmed – ZAP 2.17.1)",
+      "cvss_score": "7.5",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "affected_component": "GET http://localhost:42000/vendor.js",
+      "description": "OWASP ZAP 2.17.1 (Retire.js) identified @angular/core version 20.3.21 in vendor.js with known security advisories (CVE-2026-52725, CVE-2026-50557, CVE-2026-88057, CVE-2026-54267; CWE-1395).",
+      "impact": "Outdated frontend framework packages may expose clients to DOM/XSS bypasses fixed in newer releases.",
+      "evidence": "Observed in 03-ZAP-Scanning/Before-Remediation-Report.html (High Alert #0, 1 instance).",
+      "recommendation": "Upgrade @angular/core to the latest patched release (>= 20.3.28) and rebuild frontend assets."
+    },
+    {
+      "id": "VAPT-03",
+      "title": "Broken Access Control – Unauthenticated Admin Configuration Exposure",
+      "owasp_category": "A01:2021 – Broken Access Control",
+      "severity": "Medium (Confirmed – Burp Repeater)",
+      "cvss_score": "5.3",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "affected_component": "GET /rest/admin/application-configuration",
+      "description": "The administrative configuration endpoint responds with HTTP/1.1 200 OK without requiring authentication or administrative privileges.",
+      "impact": "Exposes internal server configuration, application theme/feature flags, and metadata (21,737 bytes JSON) to anonymous users.",
+      "evidence": "Confirmed in Burp Repeater (04-Manual-Testing/evidence/bac-admin-config-poc.jpg) and Burp HTTP History #16.",
+      "recommendation": "Require authentication and admin role authorization middleware on /rest/admin/* routes, or serve only strictly minimal public settings separately."
+    },
+    {
+      "id": "VAPT-04",
+      "title": "Content Security Policy (CSP) Header Not Set / Incomplete Directives",
+      "owasp_category": "A05:2021 – Security Misconfiguration",
+      "severity": "Medium (Confirmed – ZAP, Nmap & Burp)",
+      "cvss_score": "5.3",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "affected_component": "http://localhost:42000/ and /assets",
+      "description": "CSP headers are missing on core responses (5 ZAP instances) and lack fallback-less directives frame-ancestors, form-action, and base-uri (2 ZAP instances); confirmed across Burp Repeater responses.",
+      "impact": "Weakens browser-level protection against Cross-Site Scripting (XSS) and unauthorized script/frame loading.",
+      "evidence": "03-ZAP-Scanning/Before-Remediation-Report.html, 02-Reconnaissance/juice-shop-targeted.nmap, and 04-Manual-Testing/evidence/bac-admin-config-poc.jpg.",
+      "recommendation": "Enforce a strict Content-Security-Policy header including default-src 'self', script-src 'self', base-uri 'self', form-action 'self', and frame-ancestors 'self'."
+    },
+    {
+      "id": "VAPT-05",
+      "title": "Cross-Domain Misconfiguration (Wildcard CORS *)",
+      "owasp_category": "A05:2021 – Security Misconfiguration",
+      "severity": "Medium (Confirmed – ZAP, Nmap & Burp)",
+      "cvss_score": "5.3",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "affected_component": "HTTP Response Headers across API & Static Routes",
+      "description": "Server emits Access-Control-Allow-Origin: * on GET and OPTIONS responses (5 ZAP instances; confirmed in Burp Repeater and Nmap).",
+      "impact": "Permits arbitrary third-party origins to read unauthenticated API responses cross-domain.",
+      "evidence": "03-ZAP-Scanning/Before-Remediation-Report.html, 02-Reconnaissance/juice-shop-targeted.nmap, and Burp Repeater responses.",
+      "recommendation": "Restrict Access-Control-Allow-Origin to an explicit allowlist of trusted origins."
+    },
+    {
+      "id": "VAPT-06",
+      "title": "Cross-Domain JS Inclusion & Legacy/Informational Headers",
+      "owasp_category": "A08 / A05:2021 – Security Misconfiguration",
+      "severity": "Low (Confirmed – ZAP, Nmap & Burp)",
+      "cvss_score": "3.1",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
+      "affected_component": "http://localhost:42000/",
+      "description": "Application includes cross-domain scripts (CWE-829), discloses Unix timestamps (CWE-497), emits deprecated Feature-Policy: payment 'self', and exposes X-Recruiting: /#/jobs.",
+      "impact": "Minor reconnaissance exposure and third-party script integrity risk.",
+      "evidence": "03-ZAP-Scanning/Before-Remediation-Report.html and 04-Manual-Testing/evidence/sqli-search-validation.jpg.",
+      "recommendation": "Host scripts locally or enforce Subresource Integrity (SRI), migrate Feature-Policy to Permissions-Policy, and remove custom headers."
+    },
+    {
+      "id": "VAPT-07",
+      "title": "SQL Injection Boundary Validation – Product Search (No Error Disclosed)",
+      "owasp_category": "A03:2021 – Injection",
+      "severity": "Informational (Tested – Burp Repeater)",
+      "cvss_score": "0.0",
+      "cvss_vector": "N/A (No SQL Error Observed)",
+      "affected_component": "GET /rest/products/search?q='",
+      "description": "Manual single-quote boundary test (?q=') in Burp Repeater returned HTTP/1.1 200 OK with empty data array ({\"status\":\"success\",\"data\":[]}) and no unhandled SQL error.",
+      "impact": "No database error leakage observed on search boundary check; parameterized query handling appears enforced on this endpoint version.",
+      "evidence": "04-Manual-Testing/evidence/sqli-search-validation.jpg. (XSS DOM check and login endpoint checks remain open for follow-up.)",
+      "recommendation": "Continue enforcing parameterized queries and add automated regression tests for injection resistance."
+    }
+  ]
+}
