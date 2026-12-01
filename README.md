@@ -1,5 +1,6 @@
 # Web Application VAPT – Security Assessment & Penetration Testing
 
+> **Live Demo:** [**Launch Web-Application-VAPT Dashboard**](https://sadhna1118.github.io/Web-Application-VAPT/)
 An end-to-end, 8-phase **Vulnerability Assessment and Penetration Testing (VAPT)** portfolio project targeting **OWASP Juice Shop** (`http://localhost:42000`) inside an authorized local lab environment, featuring **Before vs. After Remediation** verification.
 
 > **Authorization & Ethics:** All automated scanning and manual testing is conducted strictly against an authorized local OWASP Juice Shop lab instance. Never perform active scanning or exploitation against public systems without written permission.
